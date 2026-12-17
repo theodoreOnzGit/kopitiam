@@ -8,7 +8,11 @@ name = "kopitiam-neovim"
 # public `luaconfig` module, `Config::lua_files`, and the `Action::LuaKeymap` /
 # `Action::FeedKeys` variants — all breaking under Cargo's SemVer rules. See
 # AID-0060. (0.3.0 was gh-117's new `Action::LspCodeAction` variant, AID-0059.)
-version = "0.4.1"
+# 0.4.2 = gh-119: the bundled font's bytes moved into the zero-dependency
+# `kopitiam-fonts` crate so a wasm32 GUI can share the one copy;
+# `icons::FONT_TTF` / `FONT_LICENSE` are re-exports now, same bytes, same API,
+# so a patch.
+version = "0.4.2"
 edition.workspace = true
 authors.workspace = true
 license.workspace = true
@@ -44,6 +48,10 @@ kopitiam-semantic.workspace = true
 # See docs/ai-decisions/AID-0009-syntax-highlighting.md.
 kopitiam-syntax.workspace = true
 kopitiam-snippet.workspace = true
+
+# The bundled JetBrains Mono Nerd Font bytes + OFL text (gh-119). Zero deps,
+# no_std; `icons::FONT_TTF` / `FONT_LICENSE` re-export it.
+kopitiam-fonts.workspace = true
 
 # The ~/.kopitiam per-user directory convention, shared with every other
 # KOPITIAM app.

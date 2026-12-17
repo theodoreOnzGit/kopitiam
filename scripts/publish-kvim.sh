@@ -51,8 +51,11 @@ CRATES=(
                          # AID-0061), but crates.io still needs every optional dep
                          # on the registry at a matching version, so it stays in the
                          # tree. Held at 0.2.5 (unchanged since), so this is a skip.
+    kopitiam-fonts       # no internal deps, no deps at all (gh-119). First
+                         # publish at 0.1.0 -- a NEW crate name, so it counts
+                         # against crates.io's new-crate rate limit.
     kopitiam-semantic    # depends on: kopitiam-ontology
-    kopitiam-neovim      # depends on: config, semantic, snippet, syntax (+ lua, optional)
+    kopitiam-neovim      # depends on: config, fonts, semantic, snippet, syntax (+ lua, optional)
     # (0.4.0 had dropped kopitiam-lua from this list -- AID-0060; 0.4.1 put it
     # back as an optional dep -- AID-0061, gh-118.)
 )

@@ -34,7 +34,9 @@
 //!
 //! The bundled font is **JetBrains Mono Nerd Font Mono**, Regular weight,
 //! licensed **OFL-1.1**; its license text ships beside it in
-//! `assets/LICENSE-JetBrainsMono-OFL.txt` and is embedded as [`FONT_LICENSE`].
+//! ~~`assets/LICENSE-JetBrainsMono-OFL.txt`~~ (moved 0.4.2, gh-119)
+//! `kopitiam-fonts/assets/LICENSE-JetBrainsMono-OFL.txt` and is embedded as
+//! [`FONT_LICENSE`].
 //! The Nerd Fonts patcher is MIT. The OFL governs the font as a distinct work:
 //! it does not infect this AGPLv3 program, but it does require that the license
 //! travel with the font, which is why it is embedded rather than merely linked.
@@ -48,10 +50,15 @@ use std::path::{Path, PathBuf};
 /// run a terminal on Android: it reads exactly one font, from exactly
 /// `~/.termux/font.ttf`, and has **no font-fallback chain**. A symbols-only file
 /// there would give the user icons and no letters.
-pub const FONT_TTF: &[u8] = include_bytes!("../assets/JetBrainsMonoNerdFontMono-Regular.ttf");
+///
+/// Since 0.4.2 the bytes live in the zero-dependency `kopitiam-fonts` crate
+/// (gh-119) so a wasm32 GUI can share the same one copy; this const is a
+/// re-export of `kopitiam_fonts::JETBRAINS_MONO_NERD_TTF`, same bytes, same API.
+pub const FONT_TTF: &[u8] = kopitiam_fonts::JETBRAINS_MONO_NERD_TTF;
 
 /// The bundled font's OFL-1.1 license. Required to travel with [`FONT_TTF`].
-pub const FONT_LICENSE: &str = include_str!("../assets/LICENSE-JetBrainsMono-OFL.txt");
+/// Re-export of `kopitiam_fonts::JETBRAINS_MONO_NERD_LICENSE` since 0.4.2.
+pub const FONT_LICENSE: &str = kopitiam_fonts::JETBRAINS_MONO_NERD_LICENSE;
 
 /// Which glyph vocabulary the terminal can actually render.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]

@@ -1,0 +1,20 @@
+[package]
+name = "kopitiam-fonts"
+# Own pin, not `version.workspace`: a brand-new crate debuts at 0.1.0, and per
+# CLAUDE.md "no new commits, no version bump" it moves only when its own bytes
+# move. gh-119.
+version = "0.1.0"
+edition.workspace = true
+authors.workspace = true
+license = "AGPL-3.0-only AND OFL-1.1"
+repository.workspace = true
+description = "KOPITIAM's bundled fonts (JetBrains Mono Nerd Font Mono, OFL-1.1) as plain bytes: no_std, zero dependencies, builds on every target including wasm32."
+readme = "README.md"
+keywords = ["font", "nerd-font", "jetbrains-mono", "no-std", "wasm"]
+categories = ["no-std", "no-std::no-alloc", "gui", "wasm"]
+include = ["src/**", "assets/**", "README.md", "Cargo.toml"]
+
+# Zero dependencies on purpose lah: this crate is only bytes. Anything that
+# needs a dependency (writing the font to disk, registering it with a GUI)
+# belongs to the crate that consumes it, so wasm32 and no_std targets stay clean.
+[dependencies]

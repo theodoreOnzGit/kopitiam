@@ -406,7 +406,7 @@ enumerated here; their provenance is the Cargo lockfile.)
 
 | Asset | License | Why bundled |
 | --- | --- | --- |
-| JetBrains Mono Nerd Font Mono (Regular) | OFL-1.1 (font); Nerd Fonts patcher is MIT | Shipped **inside** `kopitiam-neovim` so `kvim` renders devicons on Android, whose terminals have no Nerd Font. A devicon is a Private-Use-Area codepoint, so shipping the icon table alone would render tofu boxes — the font itself has to travel with the binary. See `docs/ai-decisions/AID-0004`. OFL governs the font as a distinct work: it does not infect the AGPLv3 program that bundles it, but its copyright and license text must travel with it, and it may not be sold on its own. Both conditions are honoured. |
+| JetBrains Mono Nerd Font Mono (Regular) | OFL-1.1 (font); Nerd Fonts patcher is MIT | Shipped in ~~`kopitiam-neovim`~~ **`kopitiam-fonts`** (moved 2026-12-17, gh-119; kvim re-exports it) so `kvim` renders devicons on Android, whose terminals have no Nerd Font. A devicon is a Private-Use-Area codepoint, so shipping the icon table alone would render tofu boxes — the font itself has to travel with the binary. See `docs/ai-decisions/AID-0004`. OFL governs the font as a distinct work: it does not infect the AGPLv3 program that bundles it, but its copyright and license text must travel with it, and it may not be sold on its own. Both conditions are honoured. |
 
 ---
 

@@ -213,6 +213,10 @@ kopitiam-config = { path = "crates/kopitiam-config", version = "0.2.5" }
 # discover but not run.
 kopitiam-lua = { path = "crates/kopitiam-lua", version = "0.2.5" }
 kopitiam-syntax = { path = "crates/kopitiam-syntax", version = "0.2.5" }
+# The bundled fonts as plain bytes: no_std, zero deps, builds on wasm32 too.
+# kvim re-exports them as icons::FONT_TTF / FONT_LICENSE; OUTRAM PARK's bugis
+# uses them in the browser. Own pin 0.1.0 (gh-119).
+kopitiam-fonts = { path = "crates/kopitiam-fonts", version = "0.1.0" }
 kopitiam-snippet = { path = "crates/kopitiam-snippet", version = "0.2.5" }
 
 # The preemptive resource budgeter: estimate RAM/CPU cost BEFORE launching

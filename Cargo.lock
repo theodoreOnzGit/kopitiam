@@ -4148,6 +4148,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "kopitiam-fonts"
+version = "0.1.0"
+
+[[package]]
 name = "kopitiam-gpu"
 version = "0.0.1"
 dependencies = [
@@ -4275,12 +4279,13 @@ dependencies = [
 
 [[package]]
 name = "kopitiam-neovim"
-version = "0.4.1"
+version = "0.4.2"
 dependencies = [
  "anyhow",
  "crossterm 0.29.0",
  "ignore",
  "kopitiam-config",
+ "kopitiam-fonts",
  "kopitiam-lua",
  "kopitiam-semantic",
  "kopitiam-snippet",
