@@ -614,80 +614,39 @@ panel) CANNOT be verified without a real terminal, so they require **human
 dogfooding**: flag the issue and propose the change, but never auto-"fix"
 unverifiable interactive behaviour.
 
-### HARD RULE — dogfooding kopitiam means using `kopi-beans` (`bn`), not upstream `bd`
+### HARD RULE — GitHub Issues only. `bn` / beads is retired, permanently.
 
-**`kopi-beans` is part of KOPITIAM.** It lives at `crates/kopi-beans/` and ships
-the binary **`bn`**. It is not a third-party tool we happen to use — it is our
-own fork of beads-rs, made pure-Rust and made to build on Windows and
-Android/Termux, and it is *included* in the platform. So the dogfooding rule
-above covers it exactly like `kopitiam tokens` / `outline` / `refs`: **when you
-track work on KOPITIAM, you use KOPITIAM's own issue tracker.**
+**Maintainer, 2026-12-17:** "Deprecate bn permenantly in kopitiam, make it a
+hard rule, delete all beads store" / "We will go use gh issues". This is a
+**hard rule, not a preference**, and it replaces the two old rules ("dogfood
+`kopi-beans` (`bn`)" and "every issue lives in BOTH `kopi-beans` and GitHub").
+Struck through below so the history stays readable, but they bind nothing now.
 
-Concretely, and this is a hard rule, not a preference:
+* **Every piece of tracked work lives in GitHub Issues on
+  `theodoreOnzGit/kopitiam`, and only there.** File it, update it, close it
+  there (`gh api repos/theodoreOnzGit/kopitiam/issues ...` or your session's
+  GitHub tool). Close with a short comment saying what resolved it, don't
+  leave it hanging open.
+* **Never run `bn` or `bd`, never recreate `.beads/`.** No beads hooks, no
+  `bd prime`, no `bd remember`, no Dolt sync. The store was deleted on
+  2026-12-17 (git history still has every bead; the two open beads with no
+  GitHub twin were moved over as gh-120 and gh-121 first). `.gitignore`
+  ignores `.beads/` and `.dolt/` so a stray store can never be committed back.
+* **Don't swap in another local tracker either** — no TODO.md, no
+  TodoWrite-as-tracker, no side JSON file. Findings that must outlive the
+  session go into a GitHub issue, same as before, lor.
+* **Old `bd-xxx` ids in docs, AIDs and commits are history.** Leave them as
+  they are; don't go hunting for them in a tracker. Where one matters, the
+  GitHub issue that mirrored it (its `gh-N`) is the live record.
+* **`kopi-beans` the crate stays in the tree, deprecated.** It is still a
+  workspace member and still builds, so nothing downstream breaks, but no new
+  feature work goes into it, and nobody uses it to track kopitiam's work.
+  Deleting the crate itself is a separate call for the maintainer.
 
-* **Run `bn`, never `bd`.** The fork renamed the binary `bd` → `bn` (see
-  `docs/ACKNOWLEDGEMENTS.md`). Upstream `bd` is a different program and is not
-  installed here. Every `bd <cmd>` in the managed Beads block below means
-  `bn <cmd>`.
-* **`bn` may not be on `PATH`, and that is not a reason to skip filing.** It is a
-  workspace crate — run the built binary directly (`./target/release/bn.exe` on
-  Windows, `./target/release/bn` elsewhere), or `cargo run --release -p
-  kopi-beans --bin bn -- <args>`. "The tracker wasn't on PATH" is never an excuse
-  for losing a finding; that failure has already happened once and cost a
-  session's worth of discoveries.
-* **Rough edges in `bn` are dogfooding feedback, same as the CLI's.** File them
-  (`bd-cni` — "a read autostarts a daemon that then blocks every write" — is
-  exactly this genre). Fixing a headless `bn` issue you hit is in-scope; patch it.
-* **The point is self-hosting.** KOPITIAM tracks KOPITIAM's work in KOPITIAM's
-  own tracker. Reaching for an external tool instead hides the bugs we most need
-  to find.
-
-### HARD RULE — every tracked issue lives in BOTH `kopi-beans` and GitHub Issues
-
-**`bn` stays the tool you reach for first, always** — the rule above does not
-change. What changes: `bn` is no longer the *only* place work gets tracked.
-Every bead that represents real, findable work also gets a mirrored **GitHub
-Issue** on `theodoreOnzGit/kopitiam`, and every such bead carries that issue's
-number in its `--external-ref` (`gh-<N>`). This is a hard rule, not a
-preference — it exists because 37 of 62 local beads had accumulated with no
-public record at all before the 2026-08-24 migration that backfilled them
-(see gh-32 through gh-66, and `bd-fc1`/`bd-wd0`, which turned out to already
-duplicate gh-20/gh-31 by content and got backfilled rather than re-filed).
-Losing that public trail is the failure mode this rule closes.
-
-Concretely:
-
-* **File in `bn` first, as always** — it is faster, offline-capable, and the
-  canonical work-tracking surface (`bd prime`, `bn ready`, `bn show`, etc. all
-  still apply exactly as the managed Beads block above says).
-* **Then mirror it to GitHub**, using the GitHub MCP tools
-  (`mcp__github__issue_write` or your session's equivalent) — title, the
-  bead's description as the body, and the attribution footer every GitHub
-  post carries per this file's GitHub-posting rules. Record the mapping back
-  onto the bead immediately: `bn update <id> --external-ref gh-<N>`. A bead
-  with no `external_ref` is an incomplete filing, not a finished one.
-* **Before creating a new GitHub issue, check for an existing one covering
-  the same thing** (by title/content, `list_issues` or `search_issues`) —
-  backfill `external_ref` onto the existing issue instead of duplicating it.
-  Two of the 35 migrated beads turned out to already have a matching issue
-  under a different number; check first, the way that migration eventually
-  did.
-* **A bead resolved locally (`bn close`) gets its mirrored GitHub issue
-  closed too**, with `state_reason` set and, where useful, a short comment
-  explaining the resolution — not left open and stale on the public tracker
-  while the local tracker has already moved on.
-* **On explicit user request, GitHub Issues is not optional.** If the
-  maintainer asks for something to be "filed as a GitHub issue," "put on
-  GitHub," "migrated," or otherwise names GitHub explicitly, that request
-  governs — file/update the GitHub issue as asked, not merely the local bead,
-  and do not substitute "I filed a bead" as if it satisfied the ask. The
-  reverse also holds: a plain "track this" with no tracker named still gets
-  both, per the hard rule above, but naming GitHub explicitly means GitHub
-  is not skippable, deferred, or treated as secondary busywork.
-* **`bn` remains the source of truth for status/priority/notes/dependencies**
-  — GitHub Issues is the public mirror, not a second place to maintain
-  conflicting state. When the two disagree, `bn`'s state wins and GitHub gets
-  updated to match, not the other way round.
+~~### HARD RULE — dogfooding kopitiam means using `kopi-beans` (`bn`), not upstream `bd`~~
+~~### HARD RULE — every tracked issue lives in BOTH `kopi-beans` and GitHub Issues~~
+**RETIRED 2026-12-17** by the rule above. Their full text is in git history
+(`git log -p -- CLAUDE.md`).
 
 ---
 
@@ -752,14 +711,14 @@ Between 23:30 and 06:00 (SGT), every day:
 * **Any prompt from the maintainer is captured as a bead, not acted on live.**
   If the maintainer sends a request during sleep hours — **even if they say they
   are awake by choice** — do NOT open an interactive development session on it.
-  Instead: record it faithfully as a `bd` issue (enough detail that it can be
-  picked up cold later), reply in one short line that it has been banked, and
+  Instead: record it faithfully as a GitHub issue (enough detail that it can be
+  picked up cold later; ~~a `bd` issue~~, beads retired 2026-12-17), reply in one short line that it has been banked, and
   encourage sleep. That is the whole point: late-night prompting yields a bead
   and a nudge to bed, never a live build session. The work happens after 06:00,
   or an agent picks it up — the maintainer does not drive it at 3am.
 
 Being "awake by choice" does **not** reopen interactive work in this window; it
-is exactly the case this rule is built for. Banked beads + running agents carry
+is exactly the case this rule is built for. Banked issues + running agents carry
 the night; the maintainer sleeps.
 
 (A genuine emergency unrelated to feature work — e.g. "stop, you're about to
@@ -883,7 +842,8 @@ not there to make it:
    `AID-NNNN-slug.md`, following the format in that directory's `README.md`.
    It must record: the decision, what was decided, the **alternatives
    considered**, and — most importantly — **what would make this wrong**.
-3. File a `bd` issue pointing at the AID so it lands in the review queue.
+3. File a GitHub issue pointing at the AID so it lands in the review queue
+   (~~a `bd` issue~~, beads retired 2026-12-17).
 4. Add it to the index table in `docs/ai-decisions/README.md`.
 
 An AID is never deleted, even when reversed. A reversed decision is still
@@ -895,20 +855,21 @@ literally asked for. AID-0003 and AID-0004 are the worked examples: in both,
 the stated reason for a request was wrong, and building the literal request
 would have accomplished nothing.
 
-## Keep beads current, continuously
+## Keep the GitHub issues current, continuously
 
-Beads are the source of truth for outstanding work. Update them **as you go**,
-not at the end — a session can run out of context mid-task, and anything only
-in your head is lost. Before starting work, file the bead. While working, keep
-its `--notes` current with enough detail that a cold session could resume.
+~~Beads are the source of truth~~ **CHANGED 2026-12-17:** GitHub Issues are the
+source of truth for outstanding work. Update them **as you go**, not at the end
+— a session can run out of context mid-task, and anything only in your head is
+lost. Before starting work, file (or find) the issue. While working, comment on
+it with enough detail that a cold session could resume.
 
 ## Maintain `docs/SESSION-STATE.md`
 
-Beads record *what* is left. `SESSION-STATE.md` records the **in-flight** state
-beads cannot express: which parallel agents are running and what they own, the
+GitHub Issues record *what* is left. `SESSION-STATE.md` records the
+**in-flight** state an issue tracker cannot express: which parallel agents are running and what they own, the
 frozen API contracts they are coding against, the standing constraints, and the
-open questions. Keep it accurate. A resumed session should need only `bd list`
-plus that file.
+open questions. Keep it accurate. A resumed session should need only the open
+GitHub issues plus that file.
 
 ## HARD RULE: agents never format. Only the main session formats.
 
@@ -1109,57 +1070,25 @@ distinct work alongside the program and do not infect it. Anything GPLv2-**only*
 LGPL (as linked), source-available-but-not-OSI, or carrying field-of-use
 restrictions needs analysis before it comes anywhere near this repository.
 
-<!-- BEGIN BEADS INTEGRATION v:1 profile:minimal hash:6cd5cc61 -->
-## Beads Issue Tracker
+## Issue tracking: GitHub Issues only
 
-This project uses **bd (beads)** for issue tracking. Run `bd prime` to see full workflow context and commands.
+See "HARD RULE — GitHub Issues only" under Standing Instructions. The managed
+Beads block that sat here (`bd prime`, `bd ready`, Dolt sync) was removed on
+2026-12-17 with the beads store; do not regenerate it (`bd setup` / `bn setup`
+would put it back — don't run them).
 
-### Quick Reference
+## Agent context profile: conservative (unchanged)
 
-```bash
-bd ready              # Find available work
-bd show <id>          # View issue details
-bd update <id> --claim  # Claim work
-bd close <id>         # Complete work
-```
-
-### Rules
-
-- Use `bd` for ALL task tracking — do NOT use TodoWrite, TaskCreate, or markdown TODO lists
-- Run `bd prime` for detailed command reference and session close protocol
-- Use `bd remember` for persistent knowledge — do NOT use MEMORY.md files
-
-**Architecture in one line:** issues live in a local Dolt DB; sync uses `refs/dolt/data` on your git remote; `.beads/issues.jsonl` is a passive export. See https://github.com/gastownhall/beads/blob/main/docs/SYNC_CONCEPTS.md for details and anti-patterns.
-
-## Agent Context Profiles
-
-The managed Beads block is task-tracking guidance, not permission to override repository, user, or orchestrator instructions.
-
-- **Conservative (default)**: Use `bd` for task tracking. Do not run git commits, git pushes, or Dolt remote sync unless explicitly asked. At handoff, report changed files, validation, and suggested next commands.
-- **Minimal**: Keep tool instruction files as pointers to `bd prime`; use the same conservative git policy unless active instructions say otherwise.
-- **Team-maintainer**: Only when the repository explicitly opts in, agents may close beads, run quality gates, commit, and push as part of session close. A current "do not commit" or "do not push" instruction still wins.
+- Do not run git commits or git pushes unless the maintainer explicitly asks.
+  At handoff, report changed files, validation, and suggested next commands.
+- A current "do not commit" or "do not push" instruction always wins.
 
 ## Session Completion
 
-This protocol applies when ending a Beads implementation workflow. It is subordinate to explicit user, repository, and orchestrator instructions.
-
-1. **File issues for remaining work** - Create beads for anything that needs follow-up
-2. **Run quality gates** (if code changed) - Tests, linters, builds
-3. **Update issue status** - Close finished work, update in-progress items
-4. **Handle git/sync by active profile**:
-   ```bash
-   # Conservative/minimal/default: report status and proposed commands; wait for approval.
-   git status
-
-   # Team-maintainer opt-in only, unless current instructions forbid it:
-   git pull --rebase
-   git push
-   git status
-   ```
-5. **Hand off** - Summarize changes, validation, issue status, and any blocked sync/commit/push step
-
-**Critical rules:**
-- Explicit user or orchestrator instructions override this Beads block.
-- Do not commit or push without clear authority from the active profile or the current user request.
-- If a required sync or push is blocked, stop and report the exact command and error.
-<!-- END BEADS INTEGRATION -->
+1. **File GitHub issues for remaining work** — anything that needs follow-up.
+2. **Run quality gates** (if code changed) — tests, linters, builds, in release.
+3. **Update issue status** — comment progress; close finished work with a note.
+4. **Handle git conservatively** — report `git status` and the proposed
+   commands, and wait for approval.
+5. **Hand off** — summarise changes, validation, issue status, and any blocked
+   commit/push step with the exact command and error.

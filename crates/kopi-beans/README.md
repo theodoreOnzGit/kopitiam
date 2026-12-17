@@ -1,5 +1,11 @@
 # kopi-beans (`bn`)
 
+> **DEPRECATED, 2026-12-17.** KOPITIAM no longer tracks its own work with
+> `bn` — the maintainer retired it ("Deprecate bn permenantly in kopitiam")
+> and moved everything to GitHub Issues. The crate still builds and stays in
+> the tree so nothing downstream breaks, but it takes no new features. See the
+> workspace `CLAUDE.md`, "HARD RULE — GitHub Issues only".
+
 a distributed, git-backed work-item tracker for agent swarms. conflicts are
 impossible. the binary is **`bn`**.
 

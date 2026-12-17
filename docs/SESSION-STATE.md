@@ -1,7 +1,9 @@
 # Session state — kopitiam-pdf 0.2.9
 
-Last updated: 2026-08-27. See `bn list` for what is left; this file records the
-**in-flight** state beads cannot express.
+Last updated: 2026-08-27. ~~See `bn list` for what is left~~ **CHANGED
+2026-12-17:** beads is retired; see the open GitHub issues on
+`theodoreOnzGit/kopitiam` for what is left. This file records the
+**in-flight** state an issue tracker cannot express.
 
 ## What 0.2.9 is
 

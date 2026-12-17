@@ -1,17 +1,22 @@
 # Agent Instructions
 
-This project uses **bd** (beads) for issue tracking. Run `bd prime` for full workflow context.
+## HARD RULE — GitHub Issues only. `bn` / beads is retired, permanently.
 
-> **Architecture in one line:** Issues live in a local Dolt database
-> (`.beads/dolt/`); cross-machine sync uses `bd dolt push/pull` (a
-> git-compatible protocol), stored under `refs/dolt/data` on your git
-> remote — separate from `refs/heads/*` where your code lives.
-> `.beads/issues.jsonl` is a passive export, not the wire protocol.
->
-> See [SYNC_CONCEPTS.md](https://github.com/gastownhall/beads/blob/main/docs/SYNC_CONCEPTS.md)
-> for the one-screen overview and anti-patterns (don't treat JSONL as the
-> source of truth; don't `bd import` during normal operation; don't
-> reach for third-party Dolt hosting before trying the default).
+**Maintainer, 2026-12-17:** "Deprecate bn permenantly in kopitiam, make it a
+hard rule, delete all beads store" / "We will go use gh issues".
+
+* Track every piece of work in **GitHub Issues on `theodoreOnzGit/kopitiam`**,
+  and only there: file, comment, close (with a note on what resolved it).
+* **Never run `bn` or `bd`, never recreate `.beads/`**, no beads hooks, no
+  `bd prime` / `bd remember` / Dolt sync, and no other local tracker (TODO.md,
+  side JSON files) in its place. The store was deleted on 2026-12-17; git
+  history keeps every bead, and the two open ones with no GitHub twin became
+  gh-120 and gh-121.
+* Old `bd-xxx` ids in docs and commits are history; leave them.
+* The `kopi-beans` crate stays in the tree, deprecated: it still builds, but
+  takes no new features and is not used to track kopitiam's work.
+
+Full text: `CLAUDE.md`, "HARD RULE — GitHub Issues only".
 
 ## Working hours: no restriction
 
@@ -45,17 +50,17 @@ Between 23:30 and 06:00 (SGT), every day:
   continue through the window — it does not keep the maintainer awake. Already-
   running agents keep going, and you may let queued autonomous work proceed and
   commit as usual.
-* **Any prompt from the maintainer is captured as a bead, not acted on live.**
+* **Any prompt from the maintainer is captured as a GitHub issue, not acted on live.**
   If the maintainer sends a request during sleep hours — **even if they say they
   are awake by choice** — do NOT open an interactive development session on it.
-  Instead: record it faithfully as a `bd` issue (enough detail that it can be
+  Instead: record it faithfully as a GitHub issue (enough detail that it can be
   picked up cold later), reply in one short line that it has been banked, and
-  encourage sleep. That is the whole point: late-night prompting yields a bead
+  encourage sleep. That is the whole point: late-night prompting yields an issue
   and a nudge to bed, never a live build session. The work happens after 06:00,
   or an agent picks it up — the maintainer does not drive it at 3am.
 
 Being "awake by choice" does **not** reopen interactive work in this window; it
-is exactly the case this rule is built for. Banked beads + running agents carry
+is exactly the case this rule is built for. Banked issues + running agents carry
 the night; the maintainer sleeps.
 
 (A genuine emergency unrelated to feature work — e.g. "stop, you're about to
@@ -103,14 +108,13 @@ publish** (they prep to the edge + hand back the command); never autonomously,
 never inferred, never folded into another workflow or session-close. Publish
 **exactly** the crate + version named, then report what went live.
 
-## Quick Reference
+## Quick Reference (issues)
 
 ```bash
-bd ready              # Find available work
-bd show <id>          # View issue details
-bd update <id> --claim  # Claim work atomically
-bd close <id>         # Complete work
-bd dolt push          # Push beads data to remote
+gh api "repos/theodoreOnzGit/kopitiam/issues?state=open&per_page=100"   # open work
+gh api repos/theodoreOnzGit/kopitiam/issues/<n>                         # one issue
+gh api repos/theodoreOnzGit/kopitiam/issues -f title=... -f body=...    # file one
+gh api repos/theodoreOnzGit/kopitiam/issues/<n>/comments -f body=...    # progress
 ```
 
 ## Non-Interactive Shell Commands
@@ -137,82 +141,22 @@ cp -rf source dest          # NOT: cp -r source dest
 - `apt-get` - use `-y` flag
 - `brew` - use `HOMEBREW_NO_AUTO_UPDATE=1` env var
 
-<!-- BEGIN BEADS INTEGRATION v:1 profile:minimal hash:970c3bf2 -->
-## Beads Issue Tracker
+## Agent context profile: conservative (unchanged)
 
-This project uses **bd (beads)** for issue tracking. Run `bd prime` to see full workflow context and commands.
-
-### Quick Reference
-
-```bash
-bd ready              # Find available work
-bd show <id>          # View issue details
-bd update <id> --claim  # Claim work
-bd close <id>         # Complete work
-```
-
-### Rules
-
-- Use `bd` for ALL task tracking — do NOT use TodoWrite, TaskCreate, or markdown TODO lists
-- Run `bd prime` for detailed command reference and session close protocol
-- Use `bd remember` for persistent knowledge — do NOT use MEMORY.md files
-
-**Architecture in one line:** issues live in a local Dolt DB; sync uses `refs/dolt/data` on your git remote; `.beads/issues.jsonl` is a passive export. See https://github.com/gastownhall/beads/blob/main/docs/SYNC_CONCEPTS.md for details and anti-patterns.
-
-## Agent Context Profiles
-
-The managed Beads block is task-tracking guidance, not permission to override repository, user, or orchestrator instructions.
-
-- **Conservative (default)**: Use `bd` for task tracking. Do not run git commits, git pushes, or Dolt remote sync unless explicitly asked. At handoff, report changed files, validation, and suggested next commands.
-- **Minimal**: Keep tool instruction files as pointers to `bd prime`; use the same conservative git policy unless active instructions say otherwise.
-- **Team-maintainer**: Only when the repository explicitly opts in, agents may close beads, run quality gates, commit, and push as part of session close. A current "do not commit" or "do not push" instruction still wins.
+- Do not run git commits or git pushes unless the maintainer explicitly asks.
+  At handoff, report changed files, validation, and suggested next commands.
+- A current "do not commit" or "do not push" instruction always wins.
 
 ## Session Completion
 
-This protocol applies when ending a Beads implementation workflow. It is subordinate to explicit user, repository, and orchestrator instructions.
+1. **File GitHub issues for remaining work.**
+2. **Run quality gates** (if code changed), in release mode.
+3. **Update issue status**: comment progress, close finished work with a note.
+4. **Handle git conservatively**: report `git status` and the proposed
+   commands; wait for approval.
+5. **Hand off**: changes, validation, issue status, any blocked step with the
+   exact command and error.
 
-1. **File issues for remaining work** - Create beads for anything that needs follow-up
-2. **Run quality gates** (if code changed) - Tests, linters, builds
-3. **Update issue status** - Close finished work, update in-progress items
-4. **Handle git/sync by active profile**:
-   ```bash
-   # Conservative/minimal/default: report status and proposed commands; wait for approval.
-   git status
+(The managed Beads blocks, `bd setup` / `bd setup codex` output, were removed
+on 2026-12-17 with the store; don't regenerate them.)
 
-   # Team-maintainer opt-in only, unless current instructions forbid it:
-   git pull --rebase
-   bd dolt push
-   git push
-   git status
-   ```
-5. **Hand off** - Summarize changes, validation, issue status, and any blocked sync/commit/push step
-
-**Critical rules:**
-- Explicit user or orchestrator instructions override this Beads block.
-- Do not commit or push without clear authority from the active profile or the current user request.
-- If a required sync or push is blocked, stop and report the exact command and error.
-<!-- END BEADS INTEGRATION -->
-
-<!-- BEGIN BEADS CODEX SETUP: generated by bd setup codex -->
-## Beads Issue Tracker
-
-Use Beads (`bd`) for durable task tracking in repositories that include it. Use the `beads` skill at `.agents/skills/beads/SKILL.md` (project install) or `~/.agents/skills/beads/SKILL.md` (global install) for Beads workflow guidance, then use the `bd` CLI for issue operations.
-
-### Quick Reference
-
-```bash
-bd ready                # Find available work
-bd show <id>            # View issue details
-bd update <id> --claim  # Claim work
-bd close <id>           # Complete work
-bd prime                # Refresh Beads context
-```
-
-### Rules
-
-- Use `bd` for all task tracking; do not create markdown TODO lists.
-- Run `bd prime` when Beads context is missing or stale. Codex 0.129.0+ can load Beads context automatically through native hooks; use `/hooks` to inspect or toggle them.
-- Keep persistent project memory in Beads via `bd remember`; do not create ad hoc memory files.
-
-**Architecture in one line:** issues live in a local Dolt DB; sync uses `refs/dolt/data` on your git remote; `.beads/issues.jsonl` is a passive export. See https://github.com/gastownhall/beads/blob/main/docs/SYNC_CONCEPTS.md for details and anti-patterns.
-<!-- END BEADS CODEX SETUP -->
